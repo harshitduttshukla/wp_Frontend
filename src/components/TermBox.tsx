@@ -5,7 +5,10 @@ import Box from "./Box";
 
 type Tax = (typeof TAXONOMIES)[number];
 
-export default function TermBox({ tax, selected, onChange }: { tax: Tax; selected: number[]; onChange: (ids: number[]) => void }) {
+export default function TermBox({ tax, selected, onChange, primaryId, onPrimaryChange }: {
+  tax: Tax; selected: number[]; onChange: (ids: number[]) => void;
+  primaryId?: number | null; onPrimaryChange?: (id: number | null) => void;
+}) {
   const [terms, setTerms] = useState<Term[]>([]);
   const [filter, setFilter] = useState("");
   const [adding, setAdding] = useState(false);
@@ -27,25 +30,49 @@ export default function TermBox({ tax, selected, onChange }: { tax: Tax; selecte
   // show checked first so selected items are easy to see in long lists
   visible.sort((a, b) => Number(selected.includes(b.t.id)) - Number(selected.includes(a.t.id)));
 
-  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const maxSelected = tax.slug === "listing-area" ? 3 : null;
+  const selectedCount = terms.filter((term) => selected.includes(term.id)).length;
+  const atLimit = maxSelected !== null && selectedCount >= maxSelected;
+  const selectedAreas = terms.filter((term) => selected.includes(term.id));
+  const effectivePrimary = selectedAreas.some((term) => term.id === primaryId) ? primaryId : selectedAreas[0]?.id;
+  const toggle = (id: number) => {
+    const next = selected.includes(id) ? selected.filter((x) => x !== id) : atLimit ? selected : [...selected, id];
+    if (next === selected) return;
+    onChange(next);
+    if (maxSelected !== null && onPrimaryChange) {
+      const nextAreas = terms.filter((term) => next.includes(term.id));
+      if (!nextAreas.some((term) => term.id === primaryId)) onPrimaryChange(nextAreas[0]?.id ?? null);
+    }
+  };
 
   async function add() {
     if (!name.trim()) return;
     try {
       const t = await api<Term>(`/api/taxonomies/${tax.slug}`, { method: "POST", body: JSON.stringify({ name }) });
-      setName(""); setAdding(false); setErr(""); await load(); onChange([...selected, t.id]);
+      setName(""); setAdding(false); setErr(""); await load();
+      if (!atLimit) {
+        onChange([...selected, t.id]);
+        if (maxSelected !== null && !effectivePrimary) onPrimaryChange?.(t.id);
+      }
     } catch (e: any) { setErr(e.message); }
   }
 
   return (
     <Box title={tax.boxTitle || tax.label}>
+      {maxSelected !== null && <p className="mb-2 text-xs text-[#666666]">Select up to {maxSelected} areas ({selectedCount}/{maxSelected} selected).</p>}
       {terms.length > 8 && <input className="input mb-2" placeholder="Search…" value={filter} onChange={(e) => setFilter(e.target.value)} />}
       <div className="max-h-56 overflow-y-auto rounded border border-[#E8E8E8] p-2">
         {visible.length === 0 && <p className="text-sm text-[#666666]">Nothing here yet.</p>}
         {visible.map(({ t, depth }) => (
-          <label key={t.id} className="flex cursor-pointer items-center gap-2 py-1 text-sm" style={{ paddingLeft: depth * 18 }}>
-            <input type="checkbox" checked={selected.includes(t.id)} onChange={() => toggle(t.id)} />{t.name}
-          </label>
+          <div key={t.id} className="flex items-center justify-between gap-2 py-1 text-sm" style={{ paddingLeft: depth * 18 }}>
+            <label className="flex min-w-0 cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={selected.includes(t.id)} disabled={atLimit && !selected.includes(t.id)} onChange={() => toggle(t.id)} />
+              <span className="truncate" title={t.name}>{t.name}</span>
+            </label>
+            {maxSelected !== null && selected.includes(t.id) && (effectivePrimary === t.id
+              ? <span className="shrink-0 text-xs text-[#666666]">Primary</span>
+              : <button type="button" className="link shrink-0 text-xs" onClick={() => onPrimaryChange?.(t.id)}>Make primary</button>)}
+          </div>
         ))}
       </div>
       {err && <p className="mt-1 text-sm text-[#d63638]">{err}</p>}

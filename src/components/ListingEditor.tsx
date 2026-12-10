@@ -345,7 +345,9 @@ export default function ListingEditor({ id }: { id?: string }) {
             </div>
           </Box>
 
-          {BOX_ORDER.map((s) => <TermBox key={s} tax={taxBySlug(s)} selected={termIds} onChange={setTermIds} />)}
+          {BOX_ORDER.map((s) => <TermBox key={s} tax={taxBySlug(s)} selected={termIds} onChange={setTermIds}
+            primaryId={s === "listing-area" ? Number(details.primary_area_id) || null : undefined}
+            onPrimaryChange={s === "listing-area" ? (id) => setDetails((current) => ({ ...current, primary_area_id: id })) : undefined} />)}
 
           <Box title="Featured image">
             {image ? (
