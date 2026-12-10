@@ -8,6 +8,7 @@ import MediaPicker from "./MediaPicker";
 import TermBox from "./TermBox";
 import Box from "./Box";
 import ListingPreview from "./ListingPreview";
+import { listingPublicUrl } from "@/lib/publicPageUrl";
 
 type Field = { key: string; label: string; type?: "text" | "number" | "textarea" | "select" | "time" | "email" | "tel" | "url"; options?: string[]; help?: string };
 
@@ -360,7 +361,7 @@ export default function ListingEditor({ id }: { id?: string }) {
         </div>
       </div>
       {preview && <ListingPreview title={title} content={content} excerpt={excerpt} price={price} priceLabel={priceLabel}
-        featured={featured} image={image} gallery={gallery} status={status}
+        featured={featured} image={image} gallery={gallery} status={savedStatus || "draft"} publicUrl={listingPublicUrl(slug, details.custom_uri)}
         faqs={(Array.isArray(details.faqs) ? details.faqs : []).filter((f: any) => f.q?.trim())} onClose={() => setPreview(false)} />}
       {picker && <MediaPicker onClose={() => setPicker(null)} onSelect={onPick} />}
     </div>

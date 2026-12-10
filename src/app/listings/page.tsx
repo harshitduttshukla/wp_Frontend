@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Star } from "lucide-react";
 import ListingPreview from "@/components/ListingPreview";
+import { listingPublicUrl } from "@/lib/publicPageUrl";
 import { api, formatPrice, Listing, ListingRow, STATUS_LABEL, TAXONOMIES, Term } from "@/lib/api";
 
 type Resp = { items: ListingRow[]; total: number; page: number; pages: number; counts: Record<string, number> };
@@ -188,7 +189,7 @@ export default function ListingsPage() {
       </div>
       <div className="mt-2 flex justify-end"><Pager /></div>
       {view && <ListingPreview title={view.title} content={view.content} excerpt={view.excerpt} price={view.price ?? ""} priceLabel={view.price_label || "night"}
-        featured={view.featured} status={view.status} gallery={view.gallery_media || []}
+        featured={view.featured} status={view.status} publicUrl={listingPublicUrl(view.slug, view.details?.custom_uri)} gallery={view.gallery_media || []}
         image={view.featured_image_url ? { url: view.featured_image_url } : null}
         faqs={(Array.isArray(view.details?.faqs) ? view.details.faqs : []).filter((f: any) => f.q?.trim())} onClose={() => setView(null)} />}
     </div>

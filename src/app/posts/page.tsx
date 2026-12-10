@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, Post } from "@/lib/api";
 import ListingPreview from "@/components/ListingPreview";
+import { postPublicUrl } from "@/lib/publicPageUrl";
 
 export default function PostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -59,7 +60,8 @@ export default function PostsPage() {
         </table>
       </div>
       {view && <ListingPreview title={view.title} content={view.content} excerpt={view.excerpt} price="" priceLabel="" featured={false}
-        image={view.featured_image_url ? { url: view.featured_image_url } : null} gallery={[]} status={view.status} onClose={() => setView(null)} />}
+        image={view.featured_image_url ? { url: view.featured_image_url } : null} gallery={[]} status={view.status}
+        publicUrl={postPublicUrl(view.slug, view.seo?.custom_uri)} onClose={() => setView(null)} />}
     </div>
   );
 }

@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import { X, Monitor, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice } from "@/lib/api";
+import PublicPageLink from "./PublicPageLink";
 
 type Props = {
   title: string; content: string; excerpt: string; price: string; priceLabel: string; featured: boolean;
-  image: { url: string } | null; gallery: { url: string }[]; status: string; faqs?: { q: string; a: string }[]; onClose: () => void;
+  image: { url: string } | null; gallery: { url: string }[]; status: string; publicUrl?: string | null; faqs?: { q: string; a: string }[]; onClose: () => void;
 };
 
 /** Live preview of the listing as it is in the editor right now (unsaved changes included). */
@@ -32,6 +33,7 @@ export default function ListingPreview(p: Props) {
       <div className="flex items-center justify-between bg-wpdark px-4 py-2 text-sm text-white">
         <span>Preview{p.status !== "publish" && <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-xs">Not published</span>}</span>
         <div className="flex items-center gap-1">
+          {p.status === "publish" && <PublicPageLink url={p.publicUrl || null} />}
           {([["desktop", Monitor], ["mobile", Smartphone]] as const).map(([d, Icon]) => (
             <button key={d} type="button" title={d} onClick={() => setDevice(d)}
               className={`rounded p-1.5 ${device === d ? "bg-white/20" : "hover:bg-white/10"}`}><Icon size={16} /></button>

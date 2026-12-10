@@ -6,6 +6,7 @@ import MediaPicker from "./MediaPicker";
 import RichText from "./RichText";
 import SeoBox from "./SeoBox";
 import ListingPreview from "./ListingPreview";
+import { postPublicUrl } from "@/lib/publicPageUrl";
 
 export default function PostEditor({ id }: { id?: string }) {
   const router = useRouter();
@@ -82,7 +83,8 @@ export default function PostEditor({ id }: { id?: string }) {
         </div>
       </div>
       {preview && <ListingPreview title={form.title} content={form.content} excerpt={form.excerpt} price="" priceLabel=""
-        featured={false} image={image ? { url: image } : null} gallery={[]} status={status} onClose={() => setPreview(false)} />}
+        featured={false} image={image ? { url: image } : null} gallery={[]} status={status}
+        publicUrl={postPublicUrl(form.slug, form.seo?.custom_uri)} onClose={() => setPreview(false)} />}
       {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={(m) => { setImage(m.url); setForm({ ...form, featured_media_id: m.id }); setPicker(false); }} />}
     </div>
   );
