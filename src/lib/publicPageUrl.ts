@@ -19,3 +19,9 @@ export function termPublicUrl(taxonomy: string, customUri: string): string | nul
   if (taxonomy !== "listing-city" && taxonomy !== "listing-area") return null;
   return urlForPath(customUri);
 }
+
+/** Live URL of a dashboard-built page ("" is the home page) */
+export function pagePublicUrl(path: string): string | null {
+  return path ? urlForPath(path) : `${SITE_URL}/`;
+}
+

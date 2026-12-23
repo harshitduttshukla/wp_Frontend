@@ -1,14 +1,30 @@
 export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8002";
 
 export type Media = { id: number; url: string; original_name: string; title: string; alt_text: string; caption: string; description: string; mime_type: string; size: number; created_at: string };
-export type Term = { id: number; taxonomy: string; name: string; slug: string; description: string; parent_id: number | null; parent_name: string | null; image_id: number | null; image_url: string | null; count: number; custom_uri: string };
+export type Term = { id: number; taxonomy: string; name: string; slug: string; description: string; parent_id: number | null; parent_name: string | null; image_id: number | null; image_url: string | null; count: number; custom_uri: string; seo?: Record<string, string> };
 export type Post = { id: number; title: string; slug: string; content: string; excerpt: string; status: "draft" | "publish"; featured_media_id: number | null; featured_image_url?: string | null; seo?: Record<string, string>; created_at: string; updated_at: string };
 
-export const TAXONOMIES: { slug: string; label: string; singular: string; parentTax?: string; addTitle?: string; parentLabel?: string; searchLabel?: string; hideDescriptionColumn?: boolean; customUri?: boolean; infoBox?: string; countLabel?: string; hideIdColumn?: boolean; hidePermalinkColumn?: boolean; hideParentColumn?: boolean; boxTitle?: string; filterLabel?: string; filterKey?: string }[] = [
+// A block of a dashboard-built page. Fields unused by a section's type are ignored.
+export type SectionType = "hero" | "richtext" | "cards" | "checklist" | "steps" | "image" | "faq" | "cta";
+export type SectionItem = { title?: string; text?: string; image_url?: string; image_alt?: string };
+export type Section = {
+  id: string; type: SectionType;
+  heading?: string; subheading?: string; text?: string; html?: string;
+  button_label?: string; button_url?: string; image_url?: string; image_alt?: string; caption?: string;
+  columns?: number; items?: SectionItem[]; background?: "white" | "cream";
+};
+export type Page = {
+  id: number; title: string; path: string; status: "draft" | "publish"; is_system: boolean;
+  sections: Section[]; featured_media_id: number | null; featured_image_url?: string | null;
+  seo: Record<string, string>; seo_defaults: { title?: string; description?: string };
+  created_at: string; updated_at: string;
+};
+
+export const TAXONOMIES: { slug: string; label: string; singular: string; seo?: boolean; parentTax?: string; addTitle?: string; parentLabel?: string; searchLabel?: string; hideDescriptionColumn?: boolean; customUri?: boolean; infoBox?: string; countLabel?: string; hideIdColumn?: boolean; hidePermalinkColumn?: boolean; hideParentColumn?: boolean; boxTitle?: string; filterLabel?: string; filterKey?: string }[] = [
   { slug: "listing-category", boxTitle: "Categories", filterLabel: "All Categories", filterKey: "category", label: "Listing Categories", singular: "Category", parentTax: "listing-category" },
   { slug: "listing-type", boxTitle: "What do you rent ?", filterLabel: "All Actions", filterKey: "type", label: "Listing Types", singular: "Type", parentTax: "listing-type", addTitle: 'Add new option for "What do you rent"', parentLabel: "Parent Category", searchLabel: "Search Categories" },
-  { slug: "listing-city", boxTitle: "City", filterLabel: "All Cities", filterKey: "city", label: "Listing Cities", singular: "City", parentTax: "listing-city", parentLabel: "Parent Category", searchLabel: "Search Categories", hideDescriptionColumn: true, customUri: true, infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
-  { slug: "listing-area", boxTitle: "Neighborhood / Area", filterLabel: "All Areas", filterKey: "area", label: "Listing Areas", singular: "Neighborhood / Area", parentTax: "listing-city", parentLabel: "City", searchLabel: "Search Categories", hideDescriptionColumn: true, customUri: true, countLabel: "Posts", infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
+  { slug: "listing-city", boxTitle: "City", filterLabel: "All Cities", filterKey: "city", label: "Listing Cities", singular: "City", seo: true, parentTax: "listing-city", parentLabel: "Parent Category", searchLabel: "Search Categories", hideDescriptionColumn: true, customUri: true, infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
+  { slug: "listing-area", boxTitle: "Neighborhood / Area", filterLabel: "All Areas", filterKey: "area", label: "Listing Areas", singular: "Neighborhood / Area", seo: true, parentTax: "listing-city", parentLabel: "City", searchLabel: "Search Categories", hideDescriptionColumn: true, customUri: true, countLabel: "Posts", infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
   { slug: "listing-features", boxTitle: "Features & Amenities", label: "Listing Features", singular: "Feature", parentTax: "listing-features", parentLabel: "Parent Category", searchLabel: "Search Categories", customUri: true, hideIdColumn: true, hidePermalinkColumn: true, hideParentColumn: true, infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
   { slug: "listing-status", boxTitle: "Property Status", label: "Listing Status", singular: "Status", parentTax: "listing-status", parentLabel: "Parent Category", searchLabel: "Search Categories", customUri: true, hideIdColumn: true, hidePermalinkColumn: true, hideParentColumn: true, infoBox: "For extra details like media, documents, maps, custom info, etc - you need to click edit after the term was added." },
 ];

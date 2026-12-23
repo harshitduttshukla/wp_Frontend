@@ -52,7 +52,8 @@ export default function PostEditor({ id }: { id?: string }) {
             <RichText value={form.content} onChange={(v) => setForm((f) => ({ ...f, content: v }))} />
           </div>
           <SeoBox seo={form.seo} onChange={(seo) => setForm((f) => ({ ...f, seo }))} title={form.title} slug={form.slug}
-            setSlug={(slug) => setForm((f) => ({ ...f, slug }))} fallbackDesc={form.excerpt} image={image} />
+            setSlug={(slug) => setForm((f) => ({ ...f, slug }))} path={`blog/${form.slug}`} defaultTitle="%%title%% By PAJASA"
+            fallbackDesc={form.excerpt} image={image} />
           <div className="card p-3">
             <label className="label">Excerpt</label>
             <textarea className="input" rows={3} value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} />

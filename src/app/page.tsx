@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, TAXONOMIES } from "@/lib/api";
 
-type Stats = { posts: number; listings: number; media: number; terms: Record<string, number> };
+type Stats = { posts: number; pages: number; listings: number; media: number; terms: Record<string, number> };
 
 export default function Home() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -13,6 +13,7 @@ export default function Home() {
   const tiles = [
     { label: "Listings", count: stats?.listings, href: "/listings" },
     { label: "Posts", count: stats?.posts, href: "/posts" },
+    { label: "Pages", count: stats?.pages, href: "/pages" },
     { label: "Media", count: stats?.media, href: "/media" },
     ...TAXONOMIES.map((t) => ({ label: t.label, count: stats?.terms[t.slug] ?? 0, href: `/taxonomy/${t.slug}` })),
   ];

@@ -5,11 +5,12 @@ import { api, Paged, Term, TAXONOMIES } from "@/lib/api";
 import MediaPicker from "./MediaPicker";
 import RichText from "./RichText";
 import TermPreview from "./TermPreview";
+import SeoBox from "./SeoBox";
 
 type Tax = (typeof TAXONOMIES)[number];
 type SortKey = "name" | "description" | "slug" | "count" | "id";
 const PER_PAGE = 20;
-const empty = { name: "", slug: "", description: "", custom_uri: "", parent_id: "", image_id: null as number | null, image_url: null as string | null };
+const empty = { name: "", slug: "", description: "", custom_uri: "", parent_id: "", image_id: null as number | null, image_url: null as string | null, seo: {} as Record<string, string> };
 const stripHtml = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 export default function TermManager({ tax }: { tax: Tax }) {
@@ -54,7 +55,9 @@ export default function TermManager({ tax }: { tax: Tax }) {
     e.preventDefault();
     setSaving(true);
     try {
-      const body = JSON.stringify({ ...form, parent_id: form.parent_id || null });
+      // SEO is sent only for cities/areas: other terms keep their imported SEO untouched
+      const { seo, ...rest } = form;
+      const body = JSON.stringify({ ...rest, parent_id: form.parent_id || null, ...(tax.seo ? { seo } : {}) });
       if (editId) await api(`/api/taxonomies/${tax.slug}/${editId}`, { method: "PUT", body });
       else await api(`/api/taxonomies/${tax.slug}`, { method: "POST", body });
       flash(true, `${tax.singular} ${editId ? "updated" : "added"}.`);
@@ -89,7 +92,7 @@ export default function TermManager({ tax }: { tax: Tax }) {
 
   function edit(t: Term) {
     setEditId(t.id); setQuick(null);
-    setForm({ name: t.name, slug: t.slug, description: t.description, custom_uri: t.custom_uri || "", parent_id: t.parent_id ? String(t.parent_id) : "", image_id: t.image_id, image_url: t.image_url });
+    setForm({ name: t.name, slug: t.slug, description: t.description, custom_uri: t.custom_uri || "", parent_id: t.parent_id ? String(t.parent_id) : "", image_id: t.image_id, image_url: t.image_url, seo: t.seo || {} });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -206,6 +209,12 @@ export default function TermManager({ tax }: { tax: Tax }) {
               <input className="input !py-2" value={form.custom_uri} placeholder="e.g. in/ahmedabad" onChange={(e) => setForm({ ...form, custom_uri: e.target.value })} />
               <p className="mt-1 text-[13px] text-[#666666]">Clear/leave the field empty to use the default permalink.</p>
             </div>
+          )}
+          {tax.seo && (
+            <SeoBox seo={form.seo} onChange={(seo) => setForm((f) => ({ ...f, seo }))} title={form.name || tax.singular}
+              path={form.custom_uri || form.slug} image={form.image_url} hideKeyphrase boxTitle="SEO (Google title & description)"
+              defaultTitle={Object.keys(form.seo).some((k) => !["title", "description", "keyphrase", "tagline"].includes(k))
+                ? "%%term_title%% Archives %%sep%% %%sitename%%" : `Service Apartments in ${form.name || tax.singular} | PAJASA`} />
           )}
           <div className="flex gap-2">
             <button className="btn-primary" disabled={saving}>{editId ? "Update" : `Add New ${tax.singular}`}</button>

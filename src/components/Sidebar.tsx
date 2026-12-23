@@ -2,14 +2,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Gauge, Pin, Image as ImageIcon, Tags, Menu } from "lucide-react";
+import { Gauge, Pin, Image as ImageIcon, Tags, Menu, FileText, Search } from "lucide-react";
 import { TAXONOMIES } from "@/lib/api";
 
 const groups = [
   { label: "Dashboard", href: "/", icon: Gauge, children: [] as { label: string; href: string }[] },
   { label: "Posts", href: "/posts", icon: Pin, children: [{ label: "All Posts", href: "/posts" }, { label: "Add New Post", href: "/posts/new" }] },
+  { label: "Pages", href: "/pages", icon: FileText, children: [{ label: "All Pages", href: "/pages" }, { label: "Add New Page", href: "/pages/new" }] },
   { label: "Media", href: "/media", icon: ImageIcon, children: [{ label: "Library", href: "/media" }] },
   { label: "Listings", href: "/listings", icon: Tags, children: [{ label: "All Listings", href: "/listings" }, { label: "Add Listing", href: "/listings/new" }, ...TAXONOMIES.map((t) => ({ label: t.label, href: `/taxonomy/${t.slug}` }))] },
+  { label: "SEO Meta", href: "/seo", icon: Search, children: [] },
 ];
 
 export default function Sidebar() {
